@@ -22,7 +22,7 @@ th:nth-child(2),td:nth-child(2){width:33%}
 th:nth-child(3),td:nth-child(3){width:37%}
 th:nth-child(4),td:nth-child(4){width:20%;text-align:center}
 input{width:100%;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:14px;color:#111;padding:3px 1px}
-input:focus{background:#fff8df}
+input:focus{background:#fff8df;outline:1px solid #d6a600}
 .stay{text-align:center}
 .error{font-size:9px;color:#b00020;min-height:0}
 @media(max-width:650px){
@@ -40,7 +40,7 @@ input:focus{background:#fff8df}
  th,td{height:5.7mm;padding:1mm 1.2mm;border:1px solid #000}
  th{font-size:8.5pt;font-weight:400}
  td{font-size:8.5pt}
- input{font-size:8pt;padding:0}
+ input{font-size:8pt;padding:0;outline:0!important}
  .error{display:none!important}
 }
 </style>
@@ -126,10 +126,35 @@ for(let n=1;n<=10;n++){
   section.appendChild(table);
   grid.appendChild(section);
 }
-function refreshPrintSelection(){
-  document.querySelectorAll(".register").forEach(updateRegisterStatus);
+
+/* Arrow keys move between date-entry boxes.
+   Left/Right: previous or next date box.
+   Up/Down: same date column in previous or next SL row. */
+function getDateInputs(){
+  return [...document.querySelectorAll(".arrival,.departure")];
 }
-window.addEventListener("beforeprint",refreshPrintSelection);
+document.addEventListener("keydown",event=>{
+  const current=event.target;
+  if(!current.matches(".arrival,.departure"))return;
+  const inputs=getDateInputs();
+  const index=inputs.indexOf(current);
+  if(index<0)return;
+  let nextIndex=index;
+  if(event.key==="ArrowRight")nextIndex=index+1;
+  else if(event.key==="ArrowLeft")nextIndex=index-1;
+  else if(event.key==="ArrowDown")nextIndex=index+2;
+  else if(event.key==="ArrowUp")nextIndex=index-2;
+  else return;
+  if(nextIndex>=0&&nextIndex<inputs.length){
+    event.preventDefault();
+    inputs[nextIndex].focus();
+    inputs[nextIndex].select();
+  }
+});
+
+window.addEventListener("beforeprint",()=>{
+  document.querySelectorAll(".register").forEach(updateRegisterStatus);
+});
 function clearAll(){
   document.querySelectorAll(".arrival,.departure,.stay").forEach(input=>input.value="");
   document.querySelectorAll(".error").forEach(error=>error.textContent="");
