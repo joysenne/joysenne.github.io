@@ -36,7 +36,7 @@ input:focus{background:#fff8df}
  .toolbar{display:none!important}
  .register-grid{width:100%;max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:9mm 12mm}
  .register{padding:0;background:#fff;break-inside:avoid;page-break-inside:avoid}
- .register.empty-register{display:none!important}
+ .register:not(.has-data){display:none!important}
  th,td{height:5.7mm;padding:1mm 1.2mm;border:1px solid #000}
  th{font-size:8.5pt;font-weight:400}
  td{font-size:8.5pt}
@@ -48,7 +48,7 @@ input:focus{background:#fff8df}
 <body>
 <div class="toolbar">
   <h1>Arrival / Departure Register</h1>
-  <button type="button" onclick="printFilledRegisters()">Print Filled Registers</button>
+  <button type="button" onclick="window.print()">Print Filled Registers</button>
   <button type="button" class="secondary" onclick="clearAll()">Clear all</button>
 </div>
 <main class="register-grid" id="registerGrid"></main>
@@ -94,6 +94,12 @@ function normalize(input){
   const parsed=parseDate(input.value);
   if(parsed)input.value=parsed.display;
   updateRow(input.closest("tr"));
+  updateRegisterStatus(input.closest(".register"));
+}
+function updateRegisterStatus(section){
+  const hasData=[...section.querySelectorAll(".arrival,.departure")]
+    .some(input=>input.value.trim()!=="");
+  section.classList.toggle("has-data",hasData);
 }
 const grid=document.getElementById("registerGrid");
 for(let n=1;n<=10;n++){
@@ -110,28 +116,24 @@ for(let n=1;n<=10;n++){
       <td><input class="stay" type="text" readonly aria-label="Register ${n}, stay days ${i}"></td>`;
     tbody.appendChild(tr);
     tr.querySelectorAll(".arrival,.departure").forEach(input=>{
-      input.addEventListener("input",()=>updateRow(tr));
+      input.addEventListener("input",()=>{
+        updateRow(tr);
+        updateRegisterStatus(section);
+      });
       input.addEventListener("blur",()=>normalize(input));
     });
   }
   section.appendChild(table);
   grid.appendChild(section);
 }
-function printFilledRegisters(){
-  document.querySelectorAll(".register").forEach(section=>{
-    const hasEntry=[...section.querySelectorAll(".arrival,.departure")]
-      .some(input=>input.value.trim().length>0);
-    section.classList.toggle("empty-register",!hasEntry);
-  });
-  window.print();
+function refreshPrintSelection(){
+  document.querySelectorAll(".register").forEach(updateRegisterStatus);
 }
-window.addEventListener("afterprint",()=>{
-  document.querySelectorAll(".register").forEach(section=>section.classList.remove("empty-register"));
-});
+window.addEventListener("beforeprint",refreshPrintSelection);
 function clearAll(){
   document.querySelectorAll(".arrival,.departure,.stay").forEach(input=>input.value="");
   document.querySelectorAll(".error").forEach(error=>error.textContent="");
-  document.querySelectorAll(".register").forEach(section=>section.classList.remove("empty-register"));
+  document.querySelectorAll(".register").forEach(section=>section.classList.remove("has-data"));
 }
 </script>
 </body>
