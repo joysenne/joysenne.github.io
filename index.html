@@ -26,28 +26,29 @@ input:focus{background:#fff8df}
 .stay{text-align:center}
 .error{font-size:9px;color:#b00020;min-height:0}
 @media(max-width:650px){
- body{padding:8px}.register-grid{grid-template-columns:1fr;gap:10px}
+ body{padding:8px}
+ .register-grid{grid-template-columns:1fr;gap:10px}
  .toolbar h1{width:100%;font-size:20px}
 }
 @page{size:A4 portrait;margin:8mm}
 @media print{
  body{padding:0;margin:0;background:#fff}
  .toolbar{display:none!important}
- .register-grid{width:100%;max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9mm 12mm}
+ .register-grid{width:100%;max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:9mm 12mm}
  .register{padding:0;background:#fff;break-inside:avoid;page-break-inside:avoid}
  .register.empty-register{display:none!important}
  th,td{height:5.7mm;padding:1mm 1.2mm;border:1px solid #000}
  th{font-size:8.5pt;font-weight:400}
  td{font-size:8.5pt}
  input{font-size:8pt;padding:0}
- .error{display:none}
+ .error{display:none!important}
 }
 </style>
 </head>
 <body>
 <div class="toolbar">
   <h1>Arrival / Departure Register</h1>
-  <button type="button" onclick="preparePrint()">Print Register</button>
+  <button type="button" onclick="printFilledRegisters()">Print Filled Registers</button>
   <button type="button" class="secondary" onclick="clearAll()">Clear all</button>
 </div>
 <main class="register-grid" id="registerGrid"></main>
@@ -55,23 +56,28 @@ input:focus{background:#fff8df}
 const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
 function parseDate(raw){
-  const v=raw.trim(); if(!v)return null;
-  const p=v.split(/[\/.\-\s]+/).filter(Boolean); if(p.length!==3)return null;
-  const dayText=p[0], monthToken=p[1].toLowerCase(), yearText=p[2];
+  const v=raw.trim();
+  if(!v)return null;
+  const p=v.split(/[\/.\-\s]+/).filter(Boolean);
+  if(p.length!==3)return null;
+  const dayText=p[0],monthToken=p[1].toLowerCase(),yearText=p[2];
   const day=Number(dayText);
   const month=/^\d+$/.test(monthToken)?Number(monthToken):months.findIndex(m=>m.toLowerCase()===monthToken.slice(0,3))+1;
   if(!/^\d{1,2}$/.test(dayText)||!/^\d{1,4}$/.test(yearText)||day<1||day>31||month<1||month>12)return null;
   let year=Number(yearText);
   if(yearText.length===2)year=year<=49?2000+year:1900+year;
   if(yearText.length===1)return null;
-  const date=new Date(0);date.setHours(0,0,0,0);date.setFullYear(year,month-1,day);
+  const date=new Date(0);
+  date.setHours(0,0,0,0);
+  date.setFullYear(year,month-1,day);
   if(date.getFullYear()!==year||date.getMonth()!==month-1||date.getDate()!==day)return null;
   return {date,display:String(day).padStart(2,"0")+"-"+months[month-1]+"-"+String(year).padStart(4,"0")};
 }
 function updateRow(tr){
   const aInput=tr.querySelector(".arrival"),dInput=tr.querySelector(".departure"),stay=tr.querySelector(".stay");
   const ae=tr.querySelector(".arrival-error"),de=tr.querySelector(".departure-error");
-  const ar=aInput.value,dr=dInput.value;let a=parseDate(ar),d=parseDate(dr);
+  const ar=aInput.value,dr=dInput.value;
+  let a=parseDate(ar),d=parseDate(dr);
   ae.textContent="";de.textContent="";stay.value="";
   if(ar.trim()&&!a)ae.textContent="Invalid date";
   if(dr.trim()&&!d)de.textContent="Invalid date";
@@ -84,12 +90,17 @@ function updateRow(tr){
     stay.value=Math.round((Date.UTC(d.date.getFullYear(),d.date.getMonth(),d.date.getDate())-Date.UTC(a.date.getFullYear(),a.date.getMonth(),a.date.getDate()))/86400000);
   }
 }
-function normalize(input){const p=parseDate(input.value);if(p)input.value=p.display;updateRow(input.closest("tr"))}
+function normalize(input){
+  const parsed=parseDate(input.value);
+  if(parsed)input.value=parsed.display;
+  updateRow(input.closest("tr"));
+}
 const grid=document.getElementById("registerGrid");
 for(let n=1;n<=10;n++){
-  const section=document.createElement("section");section.className="register";
+  const section=document.createElement("section");
+  section.className="register";
   const table=document.createElement("table");
-  table.innerHTML=`<thead><tr><th>SL</th><th>ARRIVAL DATE</th><th>DEPARTURE DATE</th><th>STAY DAYS</th></tr></thead><tbody></tbody>`;
+  table.innerHTML='<thead><tr><th>SL</th><th>ARRIVAL DATE</th><th>DEPARTURE DATE</th><th>STAY DAYS</th></tr></thead><tbody></tbody>';
   const tbody=table.querySelector("tbody");
   for(let i=1;i<=6;i++){
     const tr=document.createElement("tr");
@@ -98,17 +109,19 @@ for(let n=1;n<=10;n++){
       <td><input class="departure" type="text" inputmode="numeric" aria-label="Register ${n}, departure ${i}"><div class="error departure-error"></div></td>
       <td><input class="stay" type="text" readonly aria-label="Register ${n}, stay days ${i}"></td>`;
     tbody.appendChild(tr);
-    tr.querySelectorAll(".arrival,.departure").forEach(inp=>{
-      inp.addEventListener("input",()=>updateRow(tr));
-      inp.addEventListener("blur",()=>normalize(inp));
+    tr.querySelectorAll(".arrival,.departure").forEach(input=>{
+      input.addEventListener("input",()=>updateRow(tr));
+      input.addEventListener("blur",()=>normalize(input));
     });
   }
-  section.appendChild(table);grid.appendChild(section);
+  section.appendChild(table);
+  grid.appendChild(section);
 }
-function preparePrint(){
+function printFilledRegisters(){
   document.querySelectorAll(".register").forEach(section=>{
-    const hasData=[...section.querySelectorAll(".arrival,.departure")].some(input=>input.value.trim()!=="");
-    section.classList.toggle("empty-register",!hasData);
+    const hasEntry=[...section.querySelectorAll(".arrival,.departure")]
+      .some(input=>input.value.trim().length>0);
+    section.classList.toggle("empty-register",!hasEntry);
   });
   window.print();
 }
@@ -116,8 +129,8 @@ window.addEventListener("afterprint",()=>{
   document.querySelectorAll(".register").forEach(section=>section.classList.remove("empty-register"));
 });
 function clearAll(){
-  document.querySelectorAll(".arrival,.departure,.stay").forEach(i=>i.value="");
-  document.querySelectorAll(".error").forEach(e=>e.textContent="");
+  document.querySelectorAll(".arrival,.departure,.stay").forEach(input=>input.value="");
+  document.querySelectorAll(".error").forEach(error=>error.textContent="");
   document.querySelectorAll(".register").forEach(section=>section.classList.remove("empty-register"));
 }
 </script>
