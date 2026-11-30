@@ -1,195 +1,126 @@
-<!DOCTYPE html>
-<html lang="bn">
+from pathlib import Path
+
+html10 = r'''<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arrival / Departure Register</title>
 <style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 18px; background: #f4f6f8;
-    font-family: Arial, Helvetica, sans-serif; color: #111;
-  }
-  .wrap {
-    max-width: 1100px; margin: 12px auto; padding: 22px;
-    background: #fff; border-radius: 10px;
-    box-shadow: 0 4px 18px rgba(0,0,0,.08);
-  }
-  h1 { margin: 0 0 18px; font-size: 24px; font-weight: 700; }
-  .table-scroll { overflow-x: auto; }
-  table {
-    width: 100%; border-collapse: collapse; min-width: 650px;
-    table-layout: fixed; background: #fff;
-  }
-  th, td { border: 2px solid #222; padding: 10px 12px; height: 64px; }
-  th {
-    font-size: clamp(15px, 2.2vw, 24px); text-align: left;
-    font-weight: 500; white-space: nowrap;
-  }
-  th:first-child, td:first-child { width: 10%; text-align: center; }
-  th:nth-child(2), td:nth-child(2) { width: 33%; }
-  th:nth-child(3), td:nth-child(3) { width: 37%; }
-  th:nth-child(4), td:nth-child(4) { width: 20%; text-align: center; }
-  td { font-size: 21px; }
-  input {
-    width: 100%; min-width: 0; border: 0; outline: 0;
-    background: transparent; font: inherit; font-size: 20px;
-    color: #111; padding: 8px 2px;
-  }
-  input::placeholder { color: #aaa; opacity: 1; font-size: 15px; }
-  input:focus { background: #fff8df; border-radius: 4px; }
-  .stay { text-align: center; }
-  .hint { margin: 14px 0 18px; line-height: 1.55; font-size: 14px; }
-  .error { color: #b00020; font-size: 12px; min-height: 14px; }
-  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
-  button {
-    border: 0; border-radius: 6px; padding: 10px 17px;
-    background: #1f2937; color: #fff; font-size: 14px; cursor: pointer;
-  }
-  button.secondary { background: #e5e7eb; color: #111; }
-  @media (max-width: 600px) {
-    body { padding: 6px; }
-    .wrap { margin: 4px auto; padding: 10px; }
-    h1 { font-size: 20px; }
-  }
-  @page { size: A4 landscape; margin: 10mm; }
-  @media print {
-    body { padding: 0; margin: 0; background: #fff; }
-    .wrap { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
-    h1 { font-size: 18pt; margin: 0 0 7mm; }
-    table { width: 100%; min-width: 0; }
-    th, td { border: 1.5px solid #000; height: 15mm; padding: 2mm 3mm; }
-    th { font-size: 16pt; }
-    td { font-size: 15pt; }
-    input { font-size: 15pt; padding: 0; color: #000; }
-    input::placeholder { color: transparent; }
-    .hint, .actions, .error { display: none !important; }
-    tr { break-inside: avoid; }
-  }
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#111}
+.toolbar{max-width:1100px;margin:0 auto 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toolbar h1{font-size:22px;margin:0 auto 0 0}
+button{border:0;border-radius:5px;padding:10px 16px;background:#1f2937;color:#fff;font-size:14px;cursor:pointer}
+button.secondary{background:#e5e7eb;color:#111}
+.note{max-width:1100px;margin:0 auto 14px;font-size:13px;line-height:1.5;color:#333}
+.register-grid{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}
+.register{background:#fff;padding:10px;min-width:0}
+table{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff}
+th,td{border:1.5px solid #222;padding:5px 6px;height:38px}
+th{font-size:clamp(11px,1.4vw,16px);font-weight:500;text-align:left;white-space:nowrap}
+td{font-size:15px}
+th:first-child,td:first-child{width:10%;text-align:center}
+th:nth-child(2),td:nth-child(2){width:33%}
+th:nth-child(3),td:nth-child(3){width:37%}
+th:nth-child(4),td:nth-child(4){width:20%;text-align:center}
+input{width:100%;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:14px;color:#111;padding:3px 1px}
+input::placeholder{color:transparent}
+input:focus{background:#fff8df}
+.stay{text-align:center}
+.error{font-size:9px;color:#b00020;min-height:0}
+@media(max-width:650px){
+ body{padding:8px}.register-grid{grid-template-columns:1fr;gap:10px}
+ .toolbar h1{width:100%;font-size:20px}
+}
+@page{size:A4 portrait;margin:8mm}
+@media print{
+ body{padding:0;margin:0;background:#fff}
+ .toolbar,.note{display:none!important}
+ .register-grid{width:100%;max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto);gap:9mm 12mm}
+ .register{padding:0;background:#fff;break-inside:avoid;page-break-inside:avoid}
+ th,td{height:5.7mm;padding:1mm 1.2mm;border:1px solid #000}
+ th{font-size:8.5pt;font-weight:400}
+ td{font-size:8.5pt}
+ input{font-size:8pt;padding:0}
+ .error{display:none}
+}
 </style>
 </head>
 <body>
-<main class="wrap">
+<div class="toolbar">
   <h1>Arrival / Departure Register</h1>
-  <div class="table-scroll">
-    <table aria-label="Arrival and departure dates">
-      <thead>
-        <tr>
-          <th>SL</th>
-          <th>ARRIVAL DATE</th>
-          <th>DEPARTURE DATE</th>
-          <th>STAY DAYS</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
-  <p class="hint">
-    তারিখ লিখুন: দিন-মাস-বছর (DD-MM-YY অথবা DD-MM-YYYY), যেমন
-    <b>05-02-26</b> অথবা <b>05-02-2026</b>। দুই অঙ্কের বছর 00–49 হলে 2000–2049
-    এবং 50–99 হলে 1950–1999 হিসেবে ধরা হবে। মাসের নাম Jan–Dec হবে।
-    Arrival ও Departure উল্টো লিখলে তারিখ নিজে থেকেই সঠিক ক্রমে অদলবদল হবে।
-    Stay Days আগমন ও প্রস্থানের তারিখের দিনের পার্থক্য হিসেবে হিসাব হবে।
-    প্রিন্টে এক A4 Landscape পেজে ১০টি Entry থাকবে।
-  </p>
-  <div class="actions">
-    <button type="button" onclick="window.print()">Print (10 Entries)</button>
-    <button type="button" class="secondary" onclick="clearAll()">Clear all</button>
-  </div>
-</main>
+  <button type="button" onclick="window.print()">Print 10 Registers (A4)</button>
+  <button type="button" class="secondary" onclick="clearAll()">Clear all</button>
+</div>
+<p class="note">
+  এক পেজে ১০টি Register থাকবে; প্রতিটি Register-এ SL 1–6। তারিখ লিখুন DD-MM-YY অথবা DD-MM-YYYY ফরম্যাটে।
+  যেমন 05-02-26 লিখলে 05-Feb-2026 হবে। দুই অঙ্কের বছর 00–49 হলে 2000–2049 এবং 50–99 হলে 1950–1999 ধরা হবে।
+  Arrival ও Departure উল্টো লিখলে নিজে থেকেই অদলবদল হবে এবং Stay Days হিসাব হবে।
+</p>
+<main class="register-grid" id="registerGrid"></main>
 <script>
-const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-function parseDate(raw) {
-  const value = raw.trim();
-  if (!value) return null;
-  const parts = value.split(/[\/.\-\s]+/).filter(Boolean);
-  if (parts.length !== 3) return null;
-
-  const dayText = parts[0];
-  const monthToken = parts[1].toLowerCase();
-  const yearText = parts[2];
-  const day = Number(dayText);
-  const month = /^\d+$/.test(monthToken)
-    ? Number(monthToken)
-    : monthNames.findIndex(name => name.toLowerCase() === monthToken.slice(0, 3)) + 1;
-
-  if (!/^\d{1,2}$/.test(dayText) || !/^\d{1,2}$/.test(yearText) ||
-      day < 1 || day > 31 || month < 1 || month > 12) return null;
-
-  let year = Number(yearText);
-  if (yearText.length === 2) {
-    year = year <= 49 ? 2000 + year : 1900 + year;
-  }
-
-  const date = new Date(0);
-  date.setHours(0, 0, 0, 0);
-  date.setFullYear(year, month - 1, day);
-  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
-
-  return {
-    date,
-    display: `${String(day).padStart(2,"0")}-${monthNames[month-1]}-${String(year).padStart(4,"0")}`
-  };
+function parseDate(raw){
+  const v=raw.trim(); if(!v)return null;
+  const p=v.split(/[\/.\-\s]+/).filter(Boolean); if(p.length!==3)return null;
+  const dayText=p[0], monthToken=p[1].toLowerCase(), yearText=p[2];
+  const day=Number(dayText);
+  const month=/^\d+$/.test(monthToken)?Number(monthToken):months.findIndex(m=>m.toLowerCase()===monthToken.slice(0,3))+1;
+  if(!/^\d{1,2}$/.test(dayText)||!/^\d{1,4}$/.test(yearText)||day<1||day>31||month<1||month>12)return null;
+  let year=Number(yearText);
+  if(yearText.length===2)year=year<=49?2000+year:1900+year;
+  if(yearText.length===1)return null;
+  const date=new Date(0);date.setHours(0,0,0,0);date.setFullYear(year,month-1,day);
+  if(date.getFullYear()!==year||date.getMonth()!==month-1||date.getDate()!==day)return null;
+  return {date,display:String(day).padStart(2,"0")+"-"+months[month-1]+"-"+String(year).padStart(4,"0")};
 }
-
-function updateRow(row) {
-  const arrivalInput = row.querySelector(".arrival");
-  const departureInput = row.querySelector(".departure");
-  const stay = row.querySelector(".stay");
-  const arrivalError = row.querySelector(".arrival-error");
-  const departureError = row.querySelector(".departure-error");
-  const aRaw = arrivalInput.value;
-  const dRaw = departureInput.value;
-  let a = parseDate(aRaw);
-  let d = parseDate(dRaw);
-
-  arrivalError.textContent = "";
-  departureError.textContent = "";
-  stay.value = "";
-
-  if (aRaw.trim() && !a) arrivalError.textContent = "তারিখ DD-MM-YY বা DD-MM-YYYY ফরম্যাটে লিখুন";
-  if (dRaw.trim() && !d) departureError.textContent = "তারিখ DD-MM-YY বা DD-MM-YYYY ফরম্যাটে লিখুন";
-  if ((aRaw.trim() && !a) || (dRaw.trim() && !d)) return;
-
-  if (a && d) {
-    if (d.date < a.date) {
-      arrivalInput.value = d.display;
-      departureInput.value = a.display;
-      a = parseDate(arrivalInput.value);
-      d = parseDate(departureInput.value);
+function updateRow(tr){
+  const aInput=tr.querySelector(".arrival"),dInput=tr.querySelector(".departure"),stay=tr.querySelector(".stay");
+  const ae=tr.querySelector(".arrival-error"),de=tr.querySelector(".departure-error");
+  const ar=aInput.value,dr=dInput.value;let a=parseDate(ar),d=parseDate(dr);
+  ae.textContent="";de.textContent="";stay.value="";
+  if(ar.trim()&&!a)ae.textContent="Invalid date";
+  if(dr.trim()&&!d)de.textContent="Invalid date";
+  if((ar.trim()&&!a)||(dr.trim()&&!d))return;
+  if(a&&d){
+    if(d.date<a.date){
+      aInput.value=d.display;dInput.value=a.display;
+      a=parseDate(aInput.value);d=parseDate(dInput.value);
     }
-    const days = Math.round((Date.UTC(d.date.getFullYear(), d.date.getMonth(), d.date.getDate()) -
-      Date.UTC(a.date.getFullYear(), a.date.getMonth(), a.date.getDate())) / 86400000);
-    stay.value = days;
+    stay.value=Math.round((Date.UTC(d.date.getFullYear(),d.date.getMonth(),d.date.getDate())-Date.UTC(a.date.getFullYear(),a.date.getMonth(),a.date.getDate()))/86400000);
   }
 }
-
-function normalizeInput(input) {
-  const parsed = parseDate(input.value);
-  if (parsed) input.value = parsed.display;
-  updateRow(input.closest("tr"));
+function normalize(input){const p=parseDate(input.value);if(p)input.value=p.display;updateRow(input.closest("tr"))}
+const grid=document.getElementById("registerGrid");
+for(let n=1;n<=10;n++){
+  const section=document.createElement("section");section.className="register";
+  const table=document.createElement("table");
+  table.innerHTML=`<thead><tr><th>SL</th><th>ARRIVAL DATE</th><th>DEPARTURE DATE</th><th>STAY DAYS</th></tr></thead><tbody></tbody>`;
+  const tbody=table.querySelector("tbody");
+  for(let i=1;i<=6;i++){
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${i}</td>
+      <td><input class="arrival" type="text" inputmode="numeric" aria-label="Register ${n}, arrival ${i}"><div class="error arrival-error"></div></td>
+      <td><input class="departure" type="text" inputmode="numeric" aria-label="Register ${n}, departure ${i}"><div class="error departure-error"></div></td>
+      <td><input class="stay" type="text" readonly aria-label="Register ${n}, stay days ${i}"></td>`;
+    tbody.appendChild(tr);
+    tr.querySelectorAll(".arrival,.departure").forEach(inp=>{
+      inp.addEventListener("input",()=>updateRow(tr));
+      inp.addEventListener("blur",()=>normalize(inp));
+    });
+  }
+  section.appendChild(table);grid.appendChild(section);
 }
-
-const tbody = document.getElementById("rows");
-for (let i = 1; i <= 10; i++) {
-  const tr = document.createElement("tr");
-  tr.innerHTML = `
-    <td>${i}</td>
-    <td><input class="arrival" type="text" inputmode="numeric" placeholder="DD-MM-YY" aria-label="Arrival date row ${i}"><div class="error arrival-error"></div></td>
-    <td><input class="departure" type="text" inputmode="numeric" placeholder="DD-MM-YY" aria-label="Departure date row ${i}"><div class="error departure-error"></div></td>
-    <td><input class="stay" type="text" readonly aria-label="Stay days row ${i}"></td>`;
-  tbody.appendChild(tr);
-  tr.querySelectorAll(".arrival, .departure").forEach(input => {
-    input.addEventListener("input", () => updateRow(tr));
-    input.addEventListener("blur", () => normalizeInput(input));
-  });
-}
-function clearAll() {
-  document.querySelectorAll(".arrival, .departure").forEach(input => input.value = "");
-  document.querySelectorAll(".stay").forEach(input => input.value = "");
-  document.querySelectorAll(".error").forEach(el => el.textContent = "");
+function clearAll(){
+  document.querySelectorAll(".arrival,.departure,.stay").forEach(i=>i.value="");
+  document.querySelectorAll(".error").forEach(e=>e.textContent="");
 }
 </script>
 </body>
-</html>
+</html>'''
+
+out = Path("/mnt/data/arrival_departure_10_registers.html")
+out.write_text(html10, encoding="utf-8")
+print(f"Created: {out} ({out.stat().st_size} bytes)")
