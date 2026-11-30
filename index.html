@@ -1,56 +1,70 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Arrival & Departure Register</title>
+<title>Arrival / Departure Register</title>
 <style>
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 24px; background: #f4f6f8;
+    margin: 0; padding: 18px; background: #f4f6f8;
     font-family: Arial, Helvetica, sans-serif; color: #111;
   }
   .wrap {
-    max-width: 1100px; margin: 24px auto; padding: 22px;
+    max-width: 1100px; margin: 12px auto; padding: 22px;
     background: #fff; border-radius: 10px;
     box-shadow: 0 4px 18px rgba(0,0,0,.08);
   }
-  h1 { margin: 0 0 18px; font-size: 22px; font-weight: 700; }
+  h1 { margin: 0 0 18px; font-size: 24px; font-weight: 700; }
   .table-scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; min-width: 650px; table-layout: fixed; }
-  th, td { border: 2px solid #222; padding: 12px 10px; height: 64px; }
-  th { font-size: clamp(15px, 2.2vw, 24px); text-align: left; font-weight: 500; white-space: nowrap; }
+  table {
+    width: 100%; border-collapse: collapse; min-width: 650px;
+    table-layout: fixed; background: #fff;
+  }
+  th, td { border: 2px solid #222; padding: 10px 12px; height: 64px; }
+  th {
+    font-size: clamp(15px, 2.2vw, 24px); text-align: left;
+    font-weight: 500; white-space: nowrap;
+  }
   th:first-child, td:first-child { width: 10%; text-align: center; }
   th:nth-child(2), td:nth-child(2) { width: 33%; }
   th:nth-child(3), td:nth-child(3) { width: 37%; }
   th:nth-child(4), td:nth-child(4) { width: 20%; text-align: center; }
   td { font-size: 21px; }
   input {
-    width: 100%; min-width: 0; border: 0; outline: 0; background: transparent;
-    font: inherit; font-size: 20px; color: #111; padding: 8px 4px;
+    width: 100%; min-width: 0; border: 0; outline: 0;
+    background: transparent; font: inherit; font-size: 20px;
+    color: #111; padding: 8px 2px;
   }
+  input::placeholder { color: #aaa; opacity: 1; font-size: 15px; }
   input:focus { background: #fff8df; border-radius: 4px; }
-  input::placeholder { color: #aaa; font-size: 15px; }
-  .stay { font-weight: 600; text-align: center; }
-  .hint { margin: 14px 0 0; color: #555; font-size: 14px; line-height: 1.5; }
-  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .stay { text-align: center; }
+  .hint { margin: 14px 0 18px; line-height: 1.55; font-size: 14px; }
+  .error { color: #b00020; font-size: 12px; min-height: 14px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
   button {
-    border: 0; border-radius: 6px; padding: 10px 16px; cursor: pointer;
-    font-size: 14px; background: #1f2937; color: white;
+    border: 0; border-radius: 6px; padding: 10px 17px;
+    background: #1f2937; color: #fff; font-size: 14px; cursor: pointer;
   }
   button.secondary { background: #e5e7eb; color: #111; }
-  .error { color: #b42318; font-size: 12px; margin-top: 4px; min-height: 14px; }
   @media (max-width: 600px) {
-    body { padding: 10px; }
-    .wrap { margin: 8px auto; padding: 12px; }
-    th, td { padding: 8px 6px; height: 58px; }
-    input { font-size: 16px; }
+    body { padding: 6px; }
+    .wrap { margin: 4px auto; padding: 10px; }
+    h1 { font-size: 20px; }
   }
+  @page { size: A4 landscape; margin: 10mm; }
   @media print {
-    body { background: white; padding: 0; }
-    .wrap { box-shadow: none; margin: 0; max-width: none; }
-    .actions, .hint, .error { display: none !important; }
+    body { padding: 0; margin: 0; background: #fff; }
+    .wrap { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+    h1 { font-size: 18pt; margin: 0 0 7mm; }
+    table { width: 100%; min-width: 0; }
+    th, td { border: 1.5px solid #000; height: 15mm; padding: 2mm 3mm; }
+    th { font-size: 16pt; }
+    td { font-size: 15pt; }
+    input { font-size: 15pt; padding: 0; color: #000; }
     input::placeholder { color: transparent; }
+    .hint, .actions, .error { display: none !important; }
+    tr { break-inside: avoid; }
   }
 </style>
 </head>
@@ -71,12 +85,15 @@
     </table>
   </div>
   <p class="hint">
-    তারিখ লিখুন: দিন-মাস-বছর (DD-MM-YYYY), যেমন <b>05-02-2026</b> অথবা
-    <b>05 2 2026</b>। মাসের সংখ্যা নিজে থেকেই Jan–Dec হবে। Stay Days
-    আগমন ও প্রস্থানের তারিখের দিনের পার্থক্য হিসেবে হিসাব হবে।
+    তারিখ লিখুন: দিন-মাস-বছর (DD-MM-YY অথবা DD-MM-YYYY), যেমন
+    <b>05-02-26</b> অথবা <b>05-02-2026</b>। দুই অঙ্কের বছর 00–49 হলে 2000–2049
+    এবং 50–99 হলে 1950–1999 হিসেবে ধরা হবে। মাসের নাম Jan–Dec হবে।
+    Arrival ও Departure উল্টো লিখলে তারিখ নিজে থেকেই সঠিক ক্রমে অদলবদল হবে।
+    Stay Days আগমন ও প্রস্থানের তারিখের দিনের পার্থক্য হিসেবে হিসাব হবে।
+    প্রিন্টে এক A4 Landscape পেজে ১০টি Entry থাকবে।
   </p>
   <div class="actions">
-    <button type="button" onclick="window.print()">Print</button>
+    <button type="button" onclick="window.print()">Print (10 Entries)</button>
     <button type="button" class="secondary" onclick="clearAll()">Clear all</button>
   </div>
 </main>
@@ -86,9 +103,9 @@ const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct",
 function parseDate(raw) {
   const value = raw.trim();
   if (!value) return null;
-  // Accept DD-MM-YYYY, DD/MM/YYYY, DD.MM.YYYY, or spaces.
   const parts = value.split(/[\/.\-\s]+/).filter(Boolean);
   if (parts.length !== 3) return null;
+
   const dayText = parts[0];
   const monthToken = parts[1].toLowerCase();
   const yearText = parts[2];
@@ -96,13 +113,15 @@ function parseDate(raw) {
   const month = /^\d+$/.test(monthToken)
     ? Number(monthToken)
     : monthNames.findIndex(name => name.toLowerCase() === monthToken.slice(0, 3)) + 1;
-  const year = Number(yearText);
 
-  // Require a four-digit year to catch accidental entries such as 20265.
-  if (!/^\d{1,2}$/.test(dayText) || !/^\d{4}$/.test(yearText) ||
-      day < 1 || day > 31 || month < 1 || month > 12 || year < 1 || year > 9999) return null;
+  if (!/^\d{1,2}$/.test(dayText) || !/^\d{1,2}$/.test(yearText) ||
+      day < 1 || day > 31 || month < 1 || month > 12) return null;
 
-  // setFullYear avoids JavaScript's special handling of years 00–99.
+  let year = Number(yearText);
+  if (yearText.length === 2) {
+    year = year <= 49 ? 2000 + year : 1900 + year;
+  }
+
   const date = new Date(0);
   date.setHours(0, 0, 0, 0);
   date.setFullYear(year, month - 1, day);
@@ -129,16 +148,11 @@ function updateRow(row) {
   departureError.textContent = "";
   stay.value = "";
 
-  if (aRaw.trim() && !a) {
-    arrivalError.textContent = "তারিখ DD-MM-YYYY ফরম্যাটে লিখুন";
-  }
-  if (dRaw.trim() && !d) {
-    departureError.textContent = "তারিখ DD-MM-YYYY ফরম্যাটে লিখুন";
-  }
+  if (aRaw.trim() && !a) arrivalError.textContent = "তারিখ DD-MM-YY বা DD-MM-YYYY ফরম্যাটে লিখুন";
+  if (dRaw.trim() && !d) departureError.textContent = "তারিখ DD-MM-YY বা DD-MM-YYYY ফরম্যাটে লিখুন";
   if ((aRaw.trim() && !a) || (dRaw.trim() && !d)) return;
 
   if (a && d) {
-    // If entered in reverse order, swap the two dates automatically.
     if (d.date < a.date) {
       arrivalInput.value = d.display;
       departureInput.value = a.display;
@@ -158,12 +172,12 @@ function normalizeInput(input) {
 }
 
 const tbody = document.getElementById("rows");
-for (let i = 1; i <= 6; i++) {
+for (let i = 1; i <= 10; i++) {
   const tr = document.createElement("tr");
   tr.innerHTML = `
     <td>${i}</td>
-    <td><input class="arrival" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" aria-label="Arrival date row ${i}"><div class="error arrival-error"></div></td>
-    <td><input class="departure" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" aria-label="Departure date row ${i}"><div class="error departure-error"></div></td>
+    <td><input class="arrival" type="text" inputmode="numeric" placeholder="DD-MM-YY" aria-label="Arrival date row ${i}"><div class="error arrival-error"></div></td>
+    <td><input class="departure" type="text" inputmode="numeric" placeholder="DD-MM-YY" aria-label="Departure date row ${i}"><div class="error departure-error"></div></td>
     <td><input class="stay" type="text" readonly aria-label="Stay days row ${i}"></td>`;
   tbody.appendChild(tr);
   tr.querySelectorAll(".arrival, .departure").forEach(input => {
